@@ -2,16 +2,37 @@ name: Windows build
 on:
   push:
     branches: [main]
+    paths:
+      - 'src/**'
+      - Cargo.toml
+      - Cargo.lock
+      - '.github/workflows/build.yml'
   workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: phase-windows-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Unit tests
+        run: cargo test
       - name: Build Phase
         run: cargo build --release
+      - name: Executable smoke test
+        shell: pwsh
+        run: |
+          $proc = Start-Process -FilePath ".\target\release\phase.exe" -ArgumentList "--self-test" -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Phase smoke test failed: $($proc.ExitCode)" }
+          Copy-Item target/release/phase.exe Phase.exe
+          Get-FileHash Phase.exe -Algorithm SHA256
       - uses: actions/upload-artifact@v4
         with:
           name: Phase-Windows-x64
-          path: target/release/phase.exe
+          path: Phase.exe
+          if-no-files-found: error
