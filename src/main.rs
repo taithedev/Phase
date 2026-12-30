@@ -342,8 +342,9 @@ fn main() -> Result<(), megui::Error> {
                 match page {
                     Page::Overview => {
                         ui.card("Discord connection", "wifi", || {
-                            ui.person(if st.live { "Presence live" } else if active.enabled { "Connecting / waiting" } else { "Paused" },
-                                if st.message.is_empty() { "Starting Phase" } else { &st.message }, if st.live { Presence::Online } else { Presence::Online });
+                            if st.live { ui.person("Presence live", &st.message, Presence::Online); }
+                            else { ui.alert(if active.enabled { "Connecting / waiting" } else { "Paused" },
+                                if st.message.is_empty() { "Starting Phase" } else { &st.message }, Level::Info); }
                             ui.toggle("Enable sharing", &mut local.enabled);
                         });
                         ui.row(2, || {
