@@ -1,13 +1,13 @@
 [package]
 name = "phase"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-description = "Custom Discord Rich Presence with Visual Studio auto detection"
 license = "MIT"
+description = "Phase - Discord Rich Presence editor"
 
 [dependencies]
+megui = { git = "https://github.com/taithedev/MeGUI", branch = "rust" }
 discord-rich-presence = "0.2"
-eframe = "0.29"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 dirs = "5"
